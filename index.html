@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Athar's Game</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ GAME CANVAS ============ -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ============ HUD (in-game) ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-character">▸ <span id="characterVal">Athar</span></div>
+      <div class="hud-score">Score: <span id="scoreVal">0</span></div>
+      <div class="hud-best">Best: <span id="bestVal">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-revives">Revive: <span id="reviveVal">3</span> ❤️</div>
+      <div class="hud-speed">Speed Lv. <span id="speedVal">1</span></div>
+    </div>
+    <button id="pauseBtn" class="icon-btn" title="Pause (P)">⏸</button>
+    <button id="muteBtn" class="icon-btn" title="Mute/Unmute">🔊</button>
+  </div>
+
+  <!-- ============ START SCREEN ============ -->
+  <div id="startScreen" class="screen">
+    <div class="card start-card">
+      <h1 class="title">Athar's Game</h1>
+      <p class="tagline">"Aye dan Hassel, cepet kerjain skripsinya sel, ini bikin game gampang kan saya aja bisa 5 menit pake AI jeh"</p>
+
+      <div class="cameo-row">
+        <div class="cameo" title="Athar - Sang Pejuang Skripsi">
+          <div class="avatar athar-avatar"></div>
+          <span>Athar</span>
+        </div>
+        <div class="cameo" title="Hassel - Mempertanyakan hidup">
+          <div class="avatar hassel-avatar"></div>
+          <span>Hassel</span>
+        </div>
+        <div class="cameo" title="Aye (Ariel) - Mengawasi dari kejauhan">
+          <div class="avatar aye-avatar"></div>
+          <span>Aye</span>
+        </div>
+      </div>
+
+      <div class="highscore-box">🏆 High Score: <span id="startHighScore">0</span></div>
+
+      <div class="btn-row">
+        <button id="startBtn" class="btn btn-primary">▶ Start Game</button>
+        <button id="howToPlayBtn" class="btn btn-secondary">❓ How to Play</button>
+        <button id="leaderboardBtn" class="btn btn-ghost">🏅 Leaderboard</button>
+      </div>
+      <p class="footer-note">Tekan Space biar Athar tetap produktif.</p>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY MODAL ============ -->
+  <div id="howToPlayModal" class="modal-overlay hidden">
+    <div class="modal-box card">
+      <h2>Cara Bermain 📖</h2>
+      <ul class="howto-list">
+        <li><b>Space</b> / <b>Klik</b> / <b>Tap</b> — Athar naik (jump)</li>
+        <li><b>P</b> — Pause / Resume</li>
+        <li>Hindari deadline, laptop error, dan tumpukan skripsi.</li>
+        <li>Lewati rintangan untuk menambah skor.</li>
+        <li>Kalau nabrak, kamu nggak langsung mati — jawab dulu kuis revivenya!</li>
+        <li>Jawab benar = lanjut hidup. Jawab salah = wassalam.</li>
+        <li>Maksimal <b>3 revive</b> per permainan. Hemat-hemat ya.</li>
+        <li>Makin jauh main, makin cepat & makin sempit rintangannya (naik tiap 25 skor).</li>
+        <li>Kumpulkan badge dan masuk leaderboard lokal!</li>
+      </ul>
+      <button id="closeHowToPlay" class="btn btn-primary">Oke, Paham!</button>
+    </div>
+  </div>
+
+  <!-- ============ LEADERBOARD MODAL ============ -->
+  <div id="leaderboardModal" class="modal-overlay hidden">
+    <div class="modal-box card">
+      <h2>🏅 Leaderboard Lokal</h2>
+      <p class="footer-note">Top 5 skor terbaik di perangkat ini.</p>
+      <ul id="leaderboardList" class="leaderboard-list"></ul>
+      <button id="closeLeaderboard" class="btn btn-primary">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE OVERLAY ============ -->
+  <div id="pauseScreen" class="modal-overlay hidden">
+    <div class="modal-box card">
+      <h2>⏸ Pause</h2>
+      <p class="footer-note">Aye mengawasi dari kejauhan...</p>
+      <div class="btn-col">
+        <button id="resumeBtn" class="btn btn-primary">▶ Resume</button>
+        <button id="restartFromPauseBtn" class="btn btn-secondary">🔄 Restart</button>
+        <button id="menuFromPauseBtn" class="btn btn-ghost">🏠 Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ REVIVE QUIZ MODAL ============ -->
+  <div id="quizModal" class="modal-overlay hidden">
+    <div class="modal-box card quiz-card">
+      <h2 class="quiz-title">⚠ Belum boleh mati!</h2>
+      <p class="quiz-sub">Jawab dulu soal ini kalau mau lanjut!</p>
+      <div class="quiz-category" id="quizCategory">TIK SMP</div>
+      <p class="quiz-question" id="quizQuestion">Pertanyaan...</p>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div id="quizFeedback" class="quiz-feedback hidden"></div>
+      <button id="quizContinueBtn" class="btn btn-primary hidden">Lanjut</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER SCREEN ============ -->
+  <div id="gameOverScreen" class="modal-overlay hidden">
+    <div class="modal-box card">
+      <h2 class="gameover-title">💀 Game Over</h2>
+      <p id="gameOverMessage" class="footer-note">Yah, skripsinya belum kelar, gamenya juga tamat.</p>
+      <div class="score-summary">
+        <div>Score Akhir: <b id="finalScore">0</b></div>
+        <div>High Score: <b id="finalHighScore">0</b></div>
+      </div>
+      <div id="newHighScoreBadge" class="new-highscore hidden">✨ New High Score! ✨</div>
+      <div id="badgeUnlocked" class="badge-unlocked hidden"></div>
+      <div class="btn-row">
+        <button id="playAgainBtn" class="btn btn-primary">🔁 Play Again</button>
+        <button id="menuFromGameOverBtn" class="btn btn-ghost">🏠 Menu</button>
+      </div>
+      <p class="footer-note hassel-nudge">"Hassel, cepet selesain skripsinya, ini saya aja udah bikin game 5 menit jeh"</p>
+      <p class="footer-note copyright-note">© Game ini buatan Athar. Dibikin pakai Agen Claude AI dan Codex di VS Code.</p>
+    </div>
+  </div>
+
+  <!-- ============ CONFETTI CANVAS ============ -->
+  <canvas id="confettiCanvas"></canvas>
+
+</div>
+
+<script src="js/quizData.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
+</body>
+</html>
